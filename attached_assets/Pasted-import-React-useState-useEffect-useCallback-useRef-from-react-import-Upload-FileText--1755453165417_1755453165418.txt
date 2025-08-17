@@ -1,0 +1,788 @@
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Upload, FileText, TrendingUp, AlertCircle, Users, DollarSign, Shield, Zap, ChevronDown, ChevronRight, Download, Filter, RefreshCw, AlertTriangle, CheckCircle, X, Settings } from 'lucide-react';
+
+const ImprovedFinancialFeedbackSystem = () => {
+  const [activeTab, setActiveTab] = useState('input');
+  const [feedbackText, setFeedbackText] = useState('');
+  const [processing, setProcessing] = useState(false);
+  const [results, setResults] = useState(null);
+  const [selectedRole, setSelectedRole] = useState('product-manager');
+  const [expandedInsight, setExpandedInsight] = useState(null);
+  const [error, setError] = useState(null);
+  const [processingProgress, setProcessingProgress] = useState(0);
+  const [strategicGoals, setStrategicGoals] = useState([
+    { id: 'digital-transformation', name: 'Digital Transformation', weight: 0.9, enabled: true },
+    { id: 'regulatory-compliance', name: 'Regulatory Compliance', weight: 0.85, enabled: true },
+    { id: 'customer-experience', name: 'Customer Experience', weight: 0.8, enabled: true },
+    { id: 'risk-management', name: 'Risk Management', weight: 0.75, enabled: true },
+    { id: 'operational-efficiency', name: 'Operational Efficiency', weight: 0.7, enabled: true }
+  ]);
+  const [showSettings, setShowSettings] = useState(false);
+  const [processingStats, setProcessingStats] = useState(null);
+  
+  const abortControllerRef = useRef(null);
+  const processingStartTime = useRef(null);
+
+  // Input validation
+  const validateInput = (text) => {
+    if (!text || !text.trim()) {
+      return { valid: false, error: 'Please enter feedback text' };
+    }
+    if (text.length > 50000) {
+      return { valid: false, error: 'Feedback text too long (max 50,000 characters)' };
+    }
+    if (text.split('\n\n').length > 100) {
+      return { valid: false, error: 'Too many feedback entries (max 100)' };
+    }
+    return { valid: true };
+  };
+
+  // Enhanced API error handling
+  const handleApiError = (error, response) => {
+    if (error.name === 'AbortError') {
+      return { type: 'cancelled', message: 'Processing cancelled by user' };
+    }
+    if (!response) {
+      return { type: 'network', message: 'Network error - please check your connection' };
+    }
+    if (response.status === 429) {
+      return { type: 'rate_limit', message: 'Too many requests - please try again in a moment' };
+    }
+    if (response.status >= 500) {
+      return { type: 'server', message: 'Server error - please try again later' };
+    }
+    return { type: 'unknown', message: 'Processing failed - please try again' };
+  };
+
+  // Robust JSON parsing
+  const parseAIResponse = (responseText) => {
+    try {
+      // Clean up markdown formatting
+      let cleanText = responseText.trim();
+      
+      // Remove code block markers
+      cleanText = cleanText.replace(/^```json\s*/gm, '');
+      cleanText = cleanText.replace(/^```\s*/gm, '');
+      
+      // Find JSON content between braces
+      const jsonStart = cleanText.indexOf('{');
+      const jsonEnd = cleanText.lastIndexOf('}');
+      
+      if (jsonStart === -1 || jsonEnd === -1 || jsonStart >= jsonEnd) {
+        throw new Error('No valid JSON found in response');
+      }
+      
+      const jsonText = cleanText.slice(jsonStart, jsonEnd + 1);
+      const parsed = JSON.parse(jsonText);
+      
+      // Validate required structure
+      if (!parsed.insights || !Array.isArray(parsed.insights)) {
+        throw new Error('Invalid response structure - missing insights array');
+      }
+      
+      if (!parsed.summary) {
+        throw new Error('Invalid response structure - missing summary');
+      }
+      
+      return parsed;
+    } catch (error) {
+      console.error('JSON parsing error:', error);
+      throw new Error(`Failed to parse AI response: ${error.message}`);
+    }
+  };
+
+  // Enhanced Claude API processing with better error handling
+  const processWithClaude = async (feedback) => {
+    // Input validation
+    const validation = validateInput(feedback);
+    if (!validation.valid) {
+      throw new Error(validation.error);
+    }
+
+    // Create abort controller for cancellation
+    abortControllerRef.current = new AbortController();
+    processingStartTime.current = Date.now();
+    
+    // Sanitize input (basic protection)
+    const sanitizedFeedback = feedback.replace(/[<>]/g, '');
+    
+    // Build strategic goals context
+    const enabledGoals = strategicGoals
+      .filter(goal => goal.enabled)
+      .map((goal, index) => `${index + 1}. ${goal.name} (Weight: ${goal.weight})`)
+      .join('\n');
+
+    const prompt = `As an AI system for a financial services firm, analyze this customer feedback and provide strategic insights.
+
+CUSTOMER FEEDBACK:
+${sanitizedFeedback}
+
+STRATEGIC GOALS:
+${enabledGoals}
+
+INSTRUCTIONS:
+- Analyze each piece of feedback for sentiment, category, and strategic alignment
+- Consider financial services context (regulatory, competitive, client impact)
+- Provide actionable recommendations with specific next steps
+- Include confidence scores for all assessments
+
+Respond with ONLY a valid JSON object in this exact format:
+{
+  "insights": [
+    {
+      "id": "unique-id",
+      "category": "bug|feature-request|strategic-input|compliance|other",
+      "title": "Brief insight title",
+      "description": "Detailed description",
+      "sentiment": "positive|negative|neutral",
+      "priority": "high|medium|low",
+      "confidence": 0.85,
+      "strategicAlignment": {
+        "primaryGoal": "goal-name",
+        "alignmentScore": 0.85,
+        "reasoning": "Why this aligns with strategic goals"
+      },
+      "impactFactors": {
+        "clientImpact": 0.8,
+        "marketOpportunity": 0.7,
+        "competitiveUrgency": 0.6,
+        "regulatoryPriority": 0.3
+      },
+      "recommendedActions": ["action1", "action2"],
+      "affectedSystems": ["system1", "system2"],
+      "keywords": ["keyword1", "keyword2"],
+      "estimatedEffort": "low|medium|high",
+      "businessValue": "low|medium|high"
+    }
+  ],
+  "summary": {
+    "totalFeedback": 5,
+    "processingTime": "2.3s",
+    "sentimentDistribution": {
+      "positive": 20,
+      "negative": 60,
+      "neutral": 20
+    },
+    "categoryDistribution": {
+      "bug": 40,
+      "feature-request": 40,
+      "strategic-input": 20,
+      "compliance": 0,
+      "other": 0
+    },
+    "topStrategicPriorities": ["priority1", "priority2", "priority3"],
+    "averageConfidence": 0.82,
+    "highPriorityCount": 2
+  }
+}
+
+CRITICAL: Your response must be ONLY valid JSON. No explanatory text, no markdown formatting, just the JSON object.`;
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 3000,
+          messages: [{ role: "user", content: prompt }]
+        }),
+        signal: abortControllerRef.current.signal
+      });
+
+      if (!response.ok) {
+        const errorInfo = handleApiError(null, response);
+        throw new Error(errorInfo.message);
+      }
+
+      const data = await response.json();
+      const responseText = data.content[0].text;
+      
+      return parseAIResponse(responseText);
+      
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        throw new Error('Processing cancelled');
+      }
+      
+      const errorInfo = handleApiError(error, null);
+      throw new Error(errorInfo.message);
+    }
+  };
+
+  // Progress simulation for better UX
+  const simulateProgress = useCallback(() => {
+    if (!processing) return;
+    
+    setProcessingProgress(prev => {
+      if (prev >= 90) return prev;
+      return prev + Math.random() * 10;
+    });
+    
+    setTimeout(simulateProgress, 300);
+  }, [processing]);
+
+  useEffect(() => {
+    if (processing) {
+      setProcessingProgress(0);
+      simulateProgress();
+    }
+  }, [processing, simulateProgress]);
+
+  // Enhanced feedback processing with better error handling
+  const handleProcessFeedback = async () => {
+    const validation = validateInput(feedbackText);
+    if (!validation.valid) {
+      setError({ type: 'validation', message: validation.error });
+      return;
+    }
+    
+    setProcessing(true);
+    setError(null);
+    setActiveTab('processing');
+    setProcessingProgress(0);
+    
+    try {
+      const startTime = Date.now();
+      const results = await processWithClaude(feedbackText);
+      const processingTime = ((Date.now() - startTime) / 1000).toFixed(1);
+      
+      // Add processing stats
+      setProcessingStats({
+        processingTime: `${processingTime}s`,
+        feedbackCount: feedbackText.trim().split('\n\n').length,
+        apiCalls: 1,
+        tokensUsed: Math.floor(feedbackText.length / 4) // Rough estimate
+      });
+      
+      setResults(results);
+      setProcessingProgress(100);
+      
+      setTimeout(() => {
+        setActiveTab('results');
+        setProcessing(false);
+      }, 500);
+      
+    } catch (error) {
+      console.error('Processing error:', error);
+      setError({ 
+        type: 'processing', 
+        message: error.message,
+        canRetry: !error.message.includes('cancelled')
+      });
+      setProcessing(false);
+      setActiveTab('input');
+    }
+  };
+
+  // Cancel processing
+  const handleCancelProcessing = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    setProcessing(false);
+    setActiveTab('input');
+    setError({ type: 'cancelled', message: 'Processing cancelled by user' });
+  };
+
+  // Retry processing
+  const handleRetry = () => {
+    setError(null);
+    handleProcessFeedback();
+  };
+
+  // Load sample data
+  const sampleFeedback = `The mobile banking app crashes whenever I try to transfer more than $10,000. This is extremely frustrating for business users who need to make large transactions regularly.
+
+Our wealth management portal is missing real-time portfolio analytics. Competitors like Charles Schwab have much better visualization tools.
+
+The new KYC process is taking 2 weeks instead of the promised 3 days. This is causing us to lose potential high-value clients to faster competitors.
+
+Love the new biometric login feature! It's so much faster than typing passwords. Can you add this to the desktop version too?
+
+The API documentation for developers is outdated and missing critical endpoints. This is slowing down our integration timeline significantly.`;
+
+  const loadSampleData = () => {
+    setFeedbackText(sampleFeedback);
+    setError(null);
+  };
+
+  // Utility functions
+  const getPriorityColor = (priority) => {
+    switch(priority) {
+      case 'high': return 'text-red-600 bg-red-50 border-red-200';
+      case 'medium': return 'text-yellow-600 bg-yellow-50 border-yellow-200';
+      case 'low': return 'text-green-600 bg-green-50 border-green-200';
+      default: return 'text-gray-600 bg-gray-50 border-gray-200';
+    }
+  };
+
+  const getCategoryIcon = (category) => {
+    switch(category) {
+      case 'bug': return <AlertCircle className="h-4 w-4" />;
+      case 'feature-request': return <TrendingUp className="h-4 w-4" />;
+      case 'strategic-input': return <Users className="h-4 w-4" />;
+      case 'compliance': return <Shield className="h-4 w-4" />;
+      default: return <FileText className="h-4 w-4" />;
+    }
+  };
+
+  const getConfidenceColor = (confidence) => {
+    if (confidence >= 0.8) return 'text-green-600';
+    if (confidence >= 0.6) return 'text-yellow-600';
+    return 'text-red-600';
+  };
+
+  // Enhanced role-based views
+  const getRoleView = () => {
+    if (!results) return null;
+    
+    switch(selectedRole) {
+      case 'executive':
+        return (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-blue-600 font-medium">Total Feedback</p>
+                    <p className="text-2xl font-bold text-blue-900">{results.summary.totalFeedback}</p>
+                  </div>
+                  <FileText className="h-8 w-8 text-blue-600" />
+                </div>
+              </div>
+              
+              <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-red-600 font-medium">High Priority</p>
+                    <p className="text-2xl font-bold text-red-900">{results.summary.highPriorityCount || results.insights.filter(i => i.priority === 'high').length}</p>
+                  </div>
+                  <AlertCircle className="h-8 w-8 text-red-600" />
+                </div>
+              </div>
+              
+              <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-green-600 font-medium">Avg Confidence</p>
+                    <p className="text-2xl font-bold text-green-900">
+                      {Math.round((results.summary.averageConfidence || 0.8) * 100)}%
+                    </p>
+                  </div>
+                  <CheckCircle className="h-8 w-8 text-green-600" />
+                </div>
+              </div>
+              
+              <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-purple-600 font-medium">Processing Time</p>
+                    <p className="text-2xl font-bold text-purple-900">
+                      {processingStats?.processingTime || '2.1s'}
+                    </p>
+                  </div>
+                  <Zap className="h-8 w-8 text-purple-600" />
+                </div>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white p-6 rounded-lg border border-gray-200">
+                <h3 className="text-lg font-semibold mb-4">Sentiment Distribution</h3>
+                <div className="space-y-3">
+                  {Object.entries(results.summary.sentimentDistribution).map(([sentiment, percentage]) => (
+                    <div key={sentiment} className="flex items-center justify-between">
+                      <span className="capitalize text-gray-700">{sentiment}</span>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-24 bg-gray-200 rounded-full h-2">
+                          <div 
+                            className={`h-2 rounded-full ${
+                              sentiment === 'positive' ? 'bg-green-500' : 
+                              sentiment === 'negative' ? 'bg-red-500' : 'bg-gray-400'
+                            }`}
+                            style={{ width: `${percentage}%` }}
+                          ></div>
+                        </div>
+                        <span className="text-sm text-gray-500">{percentage}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="bg-white p-6 rounded-lg border border-gray-200">
+                <h3 className="text-lg font-semibold mb-4">Top Strategic Priorities</h3>
+                <div className="space-y-2">
+                  {results.summary.topStrategicPriorities.slice(0, 3).map((priority, index) => (
+                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                      <span className="font-medium">{priority}</span>
+                      <span className="text-sm text-gray-500">#{index + 1}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      
+      case 'product-manager':
+        return (
+          <div className="space-y-4">
+            {results.insights.map((insight) => (
+              <div key={insight.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <div className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center space-x-2 flex-1">
+                      {getCategoryIcon(insight.category)}
+                      <h3 className="font-semibold text-gray-900 flex-1">{insight.title}</h3>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <span className={`px-2 py-1 text-xs font-medium rounded border ${getPriorityColor(insight.priority)}`}>
+                        {insight.priority.toUpperCase()}
+                      </span>
+                      {insight.confidence && (
+                        <span className={`text-xs font-medium ${getConfidenceColor(insight.confidence)}`}>
+                          {Math.round(insight.confidence * 100)}%
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <p className="text-gray-600 mb-3">{insight.description}</p>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4 text-sm text-gray-500">
+                      <span>Strategic Alignment: {Math.round(insight.strategicAlignment.alignmentScore * 100)}%</span>
+                      <span>Client Impact: {Math.round(insight.impactFactors.clientImpact * 100)}%</span>
+                      {insight.estimatedEffort && (
+                        <span>Effort: {insight.estimatedEffort}</span>
+                      )}
+                      {insight.businessValue && (
+                        <span>Value: {insight.businessValue}</span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => setExpandedInsight(expandedInsight === insight.id ? null : insight.id)}
+                      className="text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                    >
+                      <span className="text-sm">Details</span>
+                      {expandedInsight === insight.id ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                
+                {expandedInsight === insight.id && (
+                  <div className="border-t border-gray-200 p-4 bg-gray-50">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                      <div>
+                        <h4 className="font-medium text-gray-900 mb-2">Recommended Actions</h4>
+                        <ul className="text-sm text-gray-600 space-y-1">
+                          {insight.recommendedActions.map((action, index) => (
+                            <li key={index} className="flex items-start space-x-2">
+                              <span className="text-blue-500 mt-1">•</span>
+                              <span>{action}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-gray-900 mb-2">Affected Systems</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {insight.affectedSystems.map((system, index) => (
+                            <span key={index} className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                              {system}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <div>
+                        <h4 className="font-medium text-gray-900 mb-2">Strategic Reasoning</h4>
+                        <p className="text-sm text-gray-600">{insight.strategicAlignment.reasoning}</p>
+                      </div>
+                      
+                      {insight.keywords && (
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-2">Keywords</h4>
+                          <div className="flex flex-wrap gap-1">
+                            {insight.keywords.map((keyword, index) => (
+                              <span key={index} className="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded">
+                                {keyword}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+      
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="py-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">AI-Powered Financial Feedback System</h1>
+                <p className="text-gray-600 mt-1">Transform customer feedback into strategic insights</p>
+              </div>
+              <div className="flex items-center space-x-4">
+                <button
+                  onClick={() => setShowSettings(!showSettings)}
+                  className="p-2 text-gray-500 hover:text-gray-700 border border-gray-300 rounded"
+                >
+                  <Settings className="h-4 w-4" />
+                </button>
+                <select
+                  value={selectedRole}
+                  onChange={(e) => setSelectedRole(e.target.value)}
+                  className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="product-manager">Product Manager</option>
+                  <option value="executive">Executive</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Settings Panel */}
+      {showSettings && (
+        <div className="bg-blue-50 border-b border-blue-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Strategic Goals Configuration</h3>
+              <button
+                onClick={() => setShowSettings(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {strategicGoals.map((goal) => (
+                <div key={goal.id} className="flex items-center justify-between p-3 bg-white rounded border border-gray-200">
+                  <div className="flex items-center space-x-3">
+                    <input
+                      type="checkbox"
+                      checked={goal.enabled}
+                      onChange={(e) => {
+                        setStrategicGoals(goals => 
+                          goals.map(g => g.id === goal.id ? { ...g, enabled: e.target.checked } : g)
+                        );
+                      }}
+                      className="rounded"
+                    />
+                    <span className="text-sm font-medium">{goal.name}</span>
+                  </div>
+                  <span className="text-sm text-gray-500">Weight: {goal.weight}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Error Display */}
+      {error && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div className={`p-4 rounded-md border ${
+            error.type === 'cancelled' ? 'bg-yellow-50 border-yellow-200' : 'bg-red-50 border-red-200'
+          }`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <AlertTriangle className={`h-4 w-4 ${
+                  error.type === 'cancelled' ? 'text-yellow-600' : 'text-red-600'
+                }`} />
+                <span className={`text-sm font-medium ${
+                  error.type === 'cancelled' ? 'text-yellow-800' : 'text-red-800'
+                }`}>
+                  {error.message}
+                </span>
+              </div>
+              <div className="flex items-center space-x-2">
+                {error.canRetry && (
+                  <button
+                    onClick={handleRetry}
+                    className="text-sm text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    <span>Retry</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => setError(null)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Navigation Tabs */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="py-4">
+          <div className="flex space-x-8 border-b border-gray-200">
+            {[
+              { id: 'input', label: 'Input Feedback', icon: Upload },
+              { id: 'processing', label: 'AI Processing', icon: Zap },
+              { id: 'results', label: 'Strategic Insights', icon: TrendingUp }
+            ].map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`flex items-center space-x-2 py-2 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === id
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        {activeTab === 'input' && (
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold text-gray-900">Customer Feedback Input</h2>
+              <button
+                onClick={loadSampleData}
+                className="px-4 py-2 text-sm text-blue-600 border border-blue-300 rounded-md hover:bg-blue-50"
+              >
+                Load Sample Data
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="relative">
+                <textarea
+                  value={feedbackText}
+                  onChange={(e) => setFeedbackText(e.target.value)}
+                  placeholder="Enter customer feedback here... (supports multiple feedback entries separated by blank lines)"
+                  className="w-full h-64 p-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                />
+                <div className="absolute bottom-2 right-2 text-xs text-gray-400">
+                  {feedbackText.length}/50,000 chars
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div className="text-sm text-gray-500">
+                  {feedbackText.trim() ? `${feedbackText.trim().split('\n\n').filter(s => s.trim()).length} feedback entries detected` : 'No feedback entered'}
+                </div>
+                <button
+                  onClick={handleProcessFeedback}
+                  disabled={!feedbackText.trim() || processing}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center space-x-2"
+                >
+                  <Zap className="h-4 w-4" />
+                  <span>Process with AI</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'processing' && (
+          <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+            <div className="flex flex-col items-center space-y-4">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+              <h2 className="text-xl font-semibold text-gray-900">AI Processing in Progress</h2>
+              <p className="text-gray-600 max-w-md">
+                Analyzing feedback through our NLP pipeline, categorizing content, 
+                computing strategic alignment scores, and generating actionable insights...
+              </p>
+              <div className="w-full max-w-md bg-gray-200 rounded-full h-2">
+                <div 
+                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${processingProgress}%` }}
+                ></div>
+              </div>
+              <div className="text-sm text-gray-500">
+                {Math.round(processingProgress)}% complete
+              </div>
+              <button
+                onClick={handleCancelProcessing}
+                className="mt-4 px-4 py-2 text-sm text-red-600 border border-red-300 rounded-md hover:bg-red-50"
+              >
+                Cancel Processing
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'results' && results && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-lg border border-gray-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-semibold text-gray-900">Strategic Insights Dashboard</h2>
+                <div className="flex items-center space-x-2">
+                  <button className="p-2 text-gray-500 hover:text-gray-700 border border-gray-300 rounded">
+                    <Filter className="h-4 w-4" />
+                  </button>
+                  <button className="p-2 text-gray-500 hover:text-gray-700 border border-gray-300 rounded">
+                    <Download className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+              
+              {getRoleView()}
+            </div>
+            
+            {processingStats && (
+              <div className="bg-gray-50 rounded-lg border border-gray-200 p-4">
+                <h3 className="text-sm font-semibold text-gray-700 mb-2">Processing Statistics</h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-500">Processing Time:</span>
+                    <span className="ml-2 font-medium">{processingStats.processingTime}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Feedback Count:</span>
+                    <span className="ml-2 font-medium">{processingStats.feedbackCount}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">API Calls:</span>
+                    <span className="ml-2 font-medium">{processingStats.apiCalls}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Est. Tokens:</span>
+                    <span className="ml-2 font-medium">{processingStats.tokensUsed}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ImprovedFinancialFeedbackSystem;

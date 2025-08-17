@@ -1,0 +1,197 @@
+Replit Dependencies & Plugin Installation Audit Prompt
+Primary Objective
+Systematically identify, verify, and install all necessary dependencies and plugins required for your AI feedback analysis website to function properly in the Replit environment.
+Phase 1: Current State Assessment
+1.1 Codebase Dependency Scan
+Execute the following analysis:
+Scan all project files and identify:
+- Import statements and require() calls
+- Package references in configuration files
+- External library usage in HTML script tags
+- API service integrations that need authentication
+- Database connection requirements
+- File system operations that need permissions
+Check these specific files:
+
+package.json / requirements.txt / Pipfile / pyproject.toml
+index.html / main HTML files for CDN links
+.env files for environment variables
+Configuration files (config.js, settings.py, etc.)
+Docker files or deployment configs
+
+1.2 Runtime Dependency Discovery
+Analyze your application's runtime needs:
+
+What programming language(s) are you using? (Python, Node.js, etc.)
+What framework dependencies? (Flask, Express, React, etc.)
+What AI/ML libraries? (OpenAI SDK, transformers, etc.)
+What data processing tools? (pandas, numpy, lodash, etc.)
+What database connectors? (SQLite, PostgreSQL, MongoDB, etc.)
+What authentication libraries? (JWT, OAuth, etc.)
+
+Phase 2: Replit Environment Configuration
+2.1 Dependencies Installation Checklist
+For each identified dependency, verify:
+Python Dependencies:
+bash# Check if already installed
+pip list | grep [package-name]
+
+# Install missing packages via Replit Dependencies panel or:
+pip install [package-name]
+
+# For system-level Python packages that need compilation:
+# Use Replit's Nix system dependencies interface
+Node.js Dependencies:
+bash# Check current packages
+npm list
+
+# Install missing packages via Replit Dependencies panel or:
+npm install [package-name]
+
+# For global tools:
+npm install -g [package-name]
+System Dependencies (via Nix):
+
+Image processing libraries (PIL/Pillow system deps)
+Database drivers (PostgreSQL, MySQL)
+Compilation tools (gcc, make)
+SSL/TLS libraries
+Audio/video processing tools
+
+2.2 Environment Variables & Secrets
+Ensure proper configuration:
+
+API keys for AI services (OpenAI, Claude, etc.)
+Database connection strings
+Authentication secrets
+Service endpoints and URLs
+Feature flags or configuration toggles
+
+Setup in Replit:
+
+Navigate to Secrets tab in Replit
+Add all required environment variables
+Verify they're accessible in your application code
+
+2.3 File System & Permissions
+Verify your app can:
+
+Read/write to necessary directories
+Upload and process files
+Create temporary files for analysis
+Access static assets (CSS, JS, images)
+
+Phase 3: Functional Verification
+3.1 Core Feature Testing
+Test each major function:
+
+ Application starts without import errors
+ Database connections establish successfully
+ AI service APIs respond to test calls
+ File upload/processing works
+ User interface loads completely
+ Analysis pipeline completes end-to-end
+
+3.2 Error Diagnosis
+For any failures, check:
+
+Console/terminal error messages
+Network connectivity issues
+Missing authentication credentials
+Version compatibility conflicts
+Resource limitations (memory, storage)
+
+Phase 4: Optimization & Reliability
+4.1 Performance Dependencies
+Consider adding if missing:
+
+Caching libraries (Redis, memory cache)
+Connection pooling for databases
+Async processing libraries
+Compression utilities
+Load balancing tools
+
+4.2 Development & Debugging Tools
+Ensure you have:
+
+Logging libraries with appropriate levels
+Debugging tools for your language
+Testing frameworks
+Code formatting tools
+Error monitoring/reporting
+
+Implementation Commands for Replit
+Using Replit Dependencies Panel (Recommended)
+
+Open Dependencies Panel: Click "Dependencies" in left sidebar
+Search & Install: Type package name and click "Install"
+Verify Installation: Check that package appears in installed list
+
+Using Shell Commands (Alternative)
+bash# Python projects
+pip install package-name
+pip freeze > requirements.txt
+
+# Node.js projects  
+npm install package-name
+npm install --save package-name
+
+# System packages via Nix
+# Use the System Dependencies interface in Replit
+Environment Setup Commands
+bash# Check current environment
+echo $PATH
+python --version
+node --version
+npm --version
+
+# Verify installations
+python -c "import package_name; print('✓ Package installed')"
+node -e "require('package-name'); console.log('✓ Package installed')"
+Troubleshooting Common Issues
+Issue: "Module not found" errors
+Solutions:
+
+Verify package name spelling
+Check if package exists for your Python/Node version
+Try installing via Replit Dependencies panel
+Check if system dependencies are needed
+
+Issue: "Permission denied" errors
+Solutions:
+
+Check file/directory permissions
+Ensure Replit has necessary access rights
+Verify environment variables are set correctly
+
+Issue: "Connection timeout" errors
+Solutions:
+
+Verify internet connectivity in Replit
+Check API endpoint URLs
+Confirm authentication credentials
+Test with simplified API calls
+
+Success Validation Checklist
+Complete this checklist to confirm everything works:
+
+ All import statements execute without errors
+ Database connections establish successfully
+ External API calls return expected responses
+ File operations (read/write/upload) work correctly
+ User interface renders completely
+ Core feedback analysis features function end-to-end
+ Error handling gracefully manages edge cases
+ Performance is acceptable for expected usage
+
+Output Format
+Provide a structured report:
+
+Dependency Inventory (what's installed vs. what's needed)
+Installation Status (successful/failed/pending)
+Configuration Issues (missing env vars, permissions, etc.)
+Functional Test Results (what works/what doesn't)
+Recommended Actions (prioritized list of fixes/improvements)
+
+
+Note: This assessment framework is based on publicly available information about Replit's capabilities and common web application requirements. Your specific application may have unique dependencies or constraints that require additional consideration. Please adapt this prompt based on your particular technology stack and functional requirements.
