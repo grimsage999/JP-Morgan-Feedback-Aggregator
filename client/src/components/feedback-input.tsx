@@ -32,25 +32,29 @@ const defaultStrategicGoals: StrategicGoal[] = [
   { id: 'operational-efficiency', name: 'Operational Efficiency', weight: 0.7, enabled: true },
 ];
 
-const sampleFeedback = `The Chase app keeps logging me out when I try mobile deposit. This is happening multiple times per day and makes it impossible to deposit checks remotely.
+const sampleFeedback = `The Chase app keeps logging me out when I try mobile deposit. This is happening multiple times per day and makes it impossible to deposit checks remotely. App verification process fails constantly leaving customers unable to access accounts.
 
-Had to wait 45 mins at the branch to resolve a card issue. The staff seemed overwhelmed and understaffed during lunch hours.
+Had to wait 45 mins at the branch to resolve a card issue. The staff seemed overwhelmed and understaffed during lunch hours. This violates our service level expectations for customer support.
 
-@ChaseSupport been locked out of my account for 2 days! Please help ASAP. I can't access my funds or pay bills.
+@ChaseSupport been locked out of my account for 2 days! Please help ASAP. I can't access my funds or pay bills. Verification loops failing with no push notifications received for password reset.
 
-I received duplicate charges on my credit card statement. One charge for $89.99 appeared twice on the same day.
+I received duplicate charges on my credit card statement. One charge for $89.99 appeared twice on the same day. Wire transfers are being mysteriously reversed months later without explanation.
 
-Is Ally Bank better than Chase for savings rates? Considering switching because Chase savings APY is only 0.01% while Ally offers 4.25%.
+Is Ally Bank better than Chase for savings rates? Considering switching because Chase savings APY is only 0.01% while Ally offers 4.25%. Your digital banking technology feels behind the times compared to competitors.
 
-The Chase app crashes every time I try to deposit a check over $5,000. Been trying for weeks to resolve this with customer service.
+The Chase app crashes every time I try to deposit a check over $5,000. Been trying for weeks to resolve this with customer service. Extended holds on large deposits taking over a week to clear.
 
-Customer service took 40 minutes to answer my call about a fraudulent charge. By the time they answered, I had already disputed it online.
+Customer service took 40 minutes to answer my call about a fraudulent charge. Being sent in endless loops of automated menus instead of reaching humans. Need better integration between app and customer support.
 
-Love the new Zelle integration! Makes sending money to family so much easier. Can you add transaction limits management in the app?
+Love the new Zelle integration! Makes sending money to family so much easier. Can you add transaction limits management in the app? However, Zelle functionality has a major bug preventing transfers from working properly.
 
-The mobile app needs better accessibility features. Screen reader support is limited and navigation is difficult for visually impaired users.
+The mobile app needs better accessibility features. Screen reader support is limited and navigation is difficult for visually impaired users. App interface is complex but not intuitive for all customer segments.
 
-Branch security wait times are excessive. Sometimes 15+ minutes just to speak with a teller for simple transactions.`;
+Branch security wait times are excessive. Sometimes 15+ minutes just to speak with a teller for simple transactions. Gas station notifications don't show transaction amounts which creates confusion.
+
+Received $34 overdraft fee on a $5.58 overdraft which seems excessive and unfair. These fees are causing customer frustration and potential regulatory concerns about fair lending practices.
+
+Bitcoin fraud disputes involving CashApp transactions need better resolution processes. Account closure decisions require more transparent communication to customers about reasons and appeals process.`;
 
 export function FeedbackInput({
   feedbackText,

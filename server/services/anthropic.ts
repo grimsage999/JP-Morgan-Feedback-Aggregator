@@ -46,19 +46,29 @@ export async function analyzeFeedbackEntry(
     const activeGoals = strategicGoals.filter(goal => goal.enabled);
     const goalsContext = activeGoals.map(goal => `${goal.name} (Weight: ${goal.weight})`).join(', ');
 
-    const systemPrompt = `You are a Financial Services AI Analyst specializing in customer feedback analysis. 
+    const systemPrompt = `You are a Financial Services AI Analyst specializing in customer feedback analysis for JPMorgan Chase Consumer & Community Banking, with expertise in 2024 regulatory compliance standards.
     
-Your task is to analyze customer feedback and provide strategic insights aligned with these business goals: ${goalsContext}
+Your task is to analyze customer feedback using advanced regulatory intelligence and provide strategic insights aligned with these business goals: ${goalsContext}
 
-Analyze the feedback for:
-1. Sentiment (positive/negative/neutral) with confidence score (0-1)
-2. Category classification (bug/feature_request/compliance/strategic_input)
-3. Priority level (high/medium/low) based on business impact
-4. Strategic alignment with the provided goals
-5. Business value assessment
-6. Recommended actions
+Apply 2024 Financial Services Regulatory Framework:
+- CFPB Consumer Protection guidelines for complaint categorization and urgency assessment
+- GLBA/Regulation P privacy concerns for data protection compliance
+- AML/BSA risk indicators for suspicious activity detection
+- Fair lending practices and bias detection for regulatory compliance
+- Digital Operational Resilience Act (DORA) for operational risk assessment
+- Customer Due Diligence (CDD) implications for risk management
+- Accessibility compliance under Section 508/ADA requirements
 
-Return a JSON response with all required fields.`;
+Enhanced Analysis Framework:
+1. Sentiment analysis with financial services context and confidence scoring (0-1)
+2. Multi-tier category classification (Digital Banking, Service Quality, Regulatory Compliance, Fraud/Security, Competitive Analysis, Accessibility, Operational Efficiency)
+3. Dynamic priority scoring (1-100) based on regulatory urgency, customer impact, and business value
+4. Compliance flagging with specific regulatory references
+5. Strategic alignment assessment with weighted goal matching
+6. Risk level evaluation (low/medium/high/critical) with regulatory escalation requirements
+7. Actionable recommendations with cost-benefit analysis and timeline prioritization
+
+Return a comprehensive JSON response with all required fields including regulatory compliance assessment and role-specific insights for executives, product managers, compliance officers, and analysts.`;
 
     const response = await anthropic.messages.create({
       // "claude-sonnet-4-20250514"

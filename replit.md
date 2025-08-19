@@ -51,8 +51,10 @@ Preferred communication style: Simple, everyday language.
 ### External Service Integrations
 - **AI Processing**: Anthropic Claude API integration for advanced natural language processing and sentiment analysis
 - **Model**: Claude Sonnet 4 (claude-sonnet-4-20250514) for feedback categorization, priority scoring, and strategic insights generation
+- **Regulatory Intelligence**: 2024 financial services compliance standards integration (CFPB, GLBA/Regulation P, AML/BSA, DORA, Fair Lending, Section 508/ADA)
 - **Error Handling**: Comprehensive error handling for API rate limits, network failures, and processing timeouts
 - **Cost Optimization**: Efficient prompt engineering and response parsing to minimize API costs
+- **Demo Capabilities**: Real-time demonstration endpoint with authentic Chase banking feedback patterns
 
 ### Key Architectural Decisions
 
