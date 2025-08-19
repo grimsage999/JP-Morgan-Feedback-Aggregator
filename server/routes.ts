@@ -7,6 +7,25 @@ import { insertFeedbackSessionSchema, insertFeedbackEntrySchema, insertStrategic
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Test Anthropic API connection
+  app.get("/api/test-anthropic", async (req, res) => {
+    try {
+      const testAnalysis = await analyzeFeedbackEntry(
+        "Test feedback: The mobile app works great but could use better navigation.", 
+        [{ id: 'test', name: 'User Experience', weight: 1.0, enabled: true }]
+      );
+      res.json({ 
+        status: "success", 
+        message: "Anthropic API connection working",
+        sampleAnalysis: testAnalysis
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        status: "error", 
+        message: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
   // Create feedback session
   app.post("/api/feedback/sessions", async (req, res) => {
     try {

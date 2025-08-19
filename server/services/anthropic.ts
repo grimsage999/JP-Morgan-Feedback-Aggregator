@@ -89,7 +89,11 @@ Please provide analysis in this JSON format:
       ],
     });
 
-    const analysisText = response.content[0].text;
+    const firstContent = response.content[0];
+    if (firstContent.type !== 'text') {
+      throw new Error('Expected text response from Claude API');
+    }
+    const analysisText = firstContent.text;
     const analysis = JSON.parse(analysisText);
     
     // Validate and normalize the response
@@ -152,7 +156,11 @@ Keep it concise but comprehensive for executive consumption.`
       ],
     });
 
-    return response.content[0].text;
+    const summaryContent = response.content[0];
+    if (summaryContent.type !== 'text') {
+      throw new Error('Expected text response from Claude API');
+    }
+    return summaryContent.text;
   } catch (error) {
     console.error('Error generating executive summary:', error);
     throw new Error(`Failed to generate executive summary: ${error instanceof Error ? error.message : 'Unknown error'}`);
