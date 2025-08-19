@@ -103,7 +103,18 @@ Please provide analysis in this JSON format:
     if (firstContent.type !== 'text') {
       throw new Error('Expected text response from Claude API');
     }
-    const analysisText = firstContent.text;
+    let analysisText = firstContent.text;
+    
+    // Clean up markdown code blocks if present
+    if (analysisText.includes('```json')) {
+      analysisText = analysisText.replace(/```json\s*/g, '').replace(/\s*```/g, '');
+    } else if (analysisText.includes('```')) {
+      analysisText = analysisText.replace(/```\s*/g, '').replace(/\s*```/g, '');
+    }
+    
+    // Trim whitespace  
+    analysisText = analysisText.trim();
+    
     const analysis = JSON.parse(analysisText);
     
     // Validate and normalize the response
