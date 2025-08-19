@@ -1,0 +1,55 @@
+# Replit.md
+
+## Overview
+
+This is a full-stack financial AI feedback analysis application that helps financial services organizations systematically analyze customer feedback using AI-powered natural language processing. The system processes feedback text, categorizes it by business priority, and generates strategic insights aligned with organizational goals like digital transformation, regulatory compliance, and customer experience improvement.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript for type safety and component-based development
+- **Styling**: Tailwind CSS with shadcn/ui component library for consistent, professional financial UI patterns
+- **State Management**: React hooks with TanStack React Query for server state management and caching
+- **Routing**: Wouter for lightweight client-side routing
+- **Real-time Updates**: WebSocket integration for live processing status updates
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js server framework
+- **Language**: TypeScript with ES modules for modern JavaScript development
+- **API Design**: RESTful endpoints with WebSocket support for real-time communication
+- **File Structure**: Modular separation with `/server` for backend logic, `/client` for frontend, and `/shared` for common types/schemas
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL via Neon Database serverless connection
+- **ORM**: Drizzle ORM with type-safe schema definitions and migrations
+- **Schema Design**: Structured tables for users, feedback sessions, feedback entries, strategic insights, and system metrics
+- **Connection Pooling**: Neon serverless pool for efficient database connections
+
+### Authentication and Authorization
+- **Session Management**: PostgreSQL-backed sessions using connect-pg-simple
+- **User Roles**: Role-based access control with analyst, product-manager, and executive roles
+- **API Security**: Request validation using Zod schemas for input sanitization
+
+### External Service Integrations
+- **AI Processing**: Anthropic Claude API integration for advanced natural language processing and sentiment analysis
+- **Model**: Claude Sonnet 4 (claude-sonnet-4-20250514) for feedback categorization, priority scoring, and strategic insights generation
+- **Error Handling**: Comprehensive error handling for API rate limits, network failures, and processing timeouts
+- **Cost Optimization**: Efficient prompt engineering and response parsing to minimize API costs
+
+### Key Architectural Decisions
+
+**Monorepo Structure**: Single repository with shared TypeScript types between frontend and backend to ensure type consistency and reduce development overhead.
+
+**Real-time Processing**: WebSocket implementation allows users to monitor AI processing progress in real-time, improving user experience for long-running analysis tasks.
+
+**Strategic Goal Alignment**: Configurable strategic goal weighting system allows organizations to customize AI analysis based on their specific business priorities.
+
+**Role-based Dashboards**: Different user interfaces for executives (high-level metrics) versus product managers (detailed actionable insights) to serve different stakeholder needs.
+
+**Serverless Database**: Neon Database provides automatic scaling and connection management, reducing operational complexity for database administration.
+
+**Export Capabilities**: Built-in data export functionality (CSV/JSON) for integration with existing business intelligence and reporting systems.
