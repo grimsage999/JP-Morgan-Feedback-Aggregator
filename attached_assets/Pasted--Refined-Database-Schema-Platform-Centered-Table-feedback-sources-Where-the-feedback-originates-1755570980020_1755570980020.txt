@@ -1,0 +1,84 @@
+📊 Refined Database Schema (Platform-Centered)
+Table: feedback_sources
+Where the feedback originates.
+CREATE TABLE feedback_sources (
+    source_id SERIAL PRIMARY KEY,
+    source_name VARCHAR(50) NOT NULL,   -- App Store, Trustpilot, Reddit, Twitter, Survey, Email
+    channel_type VARCHAR(50),           -- Digital, Branch, Call Center, Social Media
+    description TEXT
+);
+Table: raw_feedback
+Stores the untouched customer input.
+CREATE TABLE raw_feedback (
+    feedback_id BIGSERIAL PRIMARY KEY,
+    source_id INT REFERENCES feedback_sources(source_id),
+    user_ref VARCHAR(100),              -- anonymized or hashed user ID
+    submitted_at TIMESTAMP NOT NULL,
+    raw_text TEXT NOT NULL
+);
+Table: ai_analysis
+AI-generated structured results.
+CREATE TABLE ai_analysis (
+    analysis_id BIGSERIAL PRIMARY KEY,
+    feedback_id BIGINT REFERENCES raw_feedback(feedback_id),
+    sentiment VARCHAR(20),              -- Positive, Negative, Neutral
+    category VARCHAR(50),               -- Product Issues, Service Quality, Regulatory, Risk
+    priority_score INT,                 -- 0–100 urgency
+    compliance_flag BOOLEAN DEFAULT FALSE,
+    strategic_alignment JSONB,          -- { "Digital Transformation": 0.7, "Risk Mgmt": 0.4 }
+    insights TEXT                       -- AI-generated recommendations
+);
+Table: role_views
+Role-specific output (executives, PMs, compliance officers).
+CREATE TABLE role_views (
+    role_view_id SERIAL PRIMARY KEY,
+    analysis_id BIGINT REFERENCES ai_analysis(analysis_id),
+    role VARCHAR(50),                   -- Executive, Product Manager, Compliance, Analyst
+    view_text TEXT                      -- What that role sees (summarized insights)
+);
+Table: system_metrics
+Tracks efficiency & ROI.
+CREATE TABLE system_metrics (
+    metric_id SERIAL PRIMARY KEY,
+    run_id VARCHAR(50),
+    processed_count INT,
+    processing_time_sec INT,
+    api_cost_usd DECIMAL(6,2),
+    manual_estimated_cost_usd DECIMAL(6,2),
+    compliance_score DECIMAL(5,2)       -- % regulatory alignment
+);
+📌 Example Data Inserts (Aligned with Platform)
+Sources
+INSERT INTO feedback_sources (source_name, channel_type, description)
+VALUES
+('App Store', 'Digital', 'Chase Mobile App reviews'),
+('Trustpilot', 'Web', 'Banking service experience'),
+('Reddit', 'Social Media', 'Customer discussions in r/Banking'),
+('Twitter', 'Social Media', 'Customer complaints tagged @ChaseSupport'),
+('Email', 'Direct', 'Customer support tickets');
+Raw Feedback
+INSERT INTO raw_feedback (source_id, user_ref, submitted_at, raw_text)
+VALUES
+(1, 'user_ios123', NOW(), 'The Chase app keeps logging me out when I try mobile deposit.'),
+(2, 'user_web555', NOW(), 'Had to wait 45 mins at the branch to resolve a card issue.'),
+(3, 'reddit_user77', NOW(), 'Is Ally Bank better than Chase for savings rates?'),
+(4, 'tw_user998', NOW(), '@ChaseSupport been locked out of my account for 2 days! Please help ASAP.'),
+(5, 'email_cust10', NOW(), 'I received duplicate charges on my credit card statement.');
+AI Analysis
+INSERT INTO ai_analysis (feedback_id, sentiment, category, priority_score, compliance_flag, strategic_alignment, insights)
+VALUES
+(1, 'Negative', 'Product Issues', 80, FALSE, '{"Digital Transformation":0.9,"Customer Experience":0.8}', 'Improve session persistence and test mobile deposit workflows.'),
+(2, 'Negative', 'Service Quality', 65, FALSE, '{"Operational Efficiency":0.7,"Customer Experience":0.6}', 'Optimize branch staffing during peak hours.'),
+(3, 'Neutral', 'Competitive Benchmarking', 30, FALSE, '{"Risk Management":0.3,"Strategic Insights":0.5}', 'Consider competitive savings rates analysis.'),
+(4, 'Negative', 'Urgent Support', 95, TRUE, '{"Compliance":0.8,"Risk Management":0.9}', 'Immediate account access escalation required.'),
+(5, 'Negative', 'Billing & Fraud', 85, TRUE, '{"Compliance":0.9,"Risk Management":0.8}', 'Investigate duplicate charges for potential billing error.');
+Role Views (Exec vs PM vs Compliance)
+INSERT INTO role_views (analysis_id, role, view_text)
+VALUES
+(1, 'Executive', 'High volume of app complaints impacting CX metrics.'),
+(1, 'Product Manager', 'Mobile deposit bug with logout issue needs hotfix.'),
+(4, 'Compliance', 'Customer locked out – regulatory risk if unresolved.');
+System Metrics
+INSERT INTO system_metrics (run_id, processed_count, processing_time_sec, api_cost_usd, manual_estimated_cost_usd, compliance_score)
+VALUES
+('run_2025_08_18', 500, 62, 48.50, 1200.00, 92.4);

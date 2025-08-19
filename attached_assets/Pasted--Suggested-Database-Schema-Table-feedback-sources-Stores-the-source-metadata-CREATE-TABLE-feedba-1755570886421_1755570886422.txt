@@ -1,0 +1,43 @@
+📊 Suggested Database Schema
+Table: feedback_sources
+Stores the source metadata.
+CREATE TABLE feedback_sources (
+    source_id SERIAL PRIMARY KEY,
+    source_name VARCHAR(50) NOT NULL, -- e.g., "App Store", "Trustpilot"
+    platform VARCHAR(50),             -- e.g., "iOS", "Android", "Web", "Reddit"
+    description TEXT
+);
+Table: feedback
+Stores actual feedback items.
+CREATE TABLE feedback (
+    feedback_id BIGSERIAL PRIMARY KEY,
+    source_id INT REFERENCES feedback_sources(source_id),
+    user_id VARCHAR(100),             -- anonymized or hashed
+    posted_at TIMESTAMP NOT NULL,
+    sentiment VARCHAR(20),            -- Positive / Neutral / Negative
+    feedback_text TEXT NOT NULL,
+    category VARCHAR(50),             -- Complaint, Feature Request, Bug Report, General
+    priority_score INT DEFAULT 0      -- For urgent escalation (0–100 scale)
+);
+Table: tags
+Optional tagging for analytics (can use ML/NLP pipelines later).
+CREATE TABLE tags (
+    tag_id SERIAL PRIMARY KEY,
+    feedback_id BIGINT REFERENCES feedback(feedback_id),
+    tag_name VARCHAR(50) NOT NULL
+);
+📌 Example Data Inserts
+Sources
+INSERT INTO feedback_sources (source_name, platform, description)
+VALUES
+('App Store Reviews', 'iOS', 'Chase Mobile App Reviews from Apple App Store'),
+('Banking Service Reviews', 'Web', 'Customer feedback from Trustpilot, ConsumerAffairs'),
+('Financial Forum Discussions', 'Reddit', 'Posts from r/Banking, r/PersonalFinance'),
+('Social Media Complaints', 'Twitter', 'Public complaints tagged with @ChaseSupport');
+Feedback Samples
+INSERT INTO feedback (source_id, user_id, posted_at, sentiment, feedback_text, category, priority_score)
+VALUES
+(1, 'user_abc123', NOW(), 'Negative', 'The Chase app crashes every time I try to deposit a check.', 'Bug Report', 85),
+(2, 'user_xyz789', NOW(), 'Negative', 'Customer service took 40 minutes to answer my call about a fraudulent charge.', 'Complaint', 70),
+(3, 'user_reddit001', NOW(), 'Neutral', 'Is Chase better than Wells Fargo for small business checking?', 'General', 30),
+(4, 'user_twitter005', NOW(), 'Negative', '@ChaseSupport I’ve been locked out of my account for 2 days. Please help!', 'Complaint', 95);

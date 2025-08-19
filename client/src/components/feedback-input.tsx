@@ -32,15 +32,25 @@ const defaultStrategicGoals: StrategicGoal[] = [
   { id: 'operational-efficiency', name: 'Operational Efficiency', weight: 0.7, enabled: true },
 ];
 
-const sampleFeedback = `The mobile banking app crashes whenever I try to transfer more than $10,000. This is extremely frustrating for business users who need to make large transactions regularly.
+const sampleFeedback = `The Chase app keeps logging me out when I try mobile deposit. This is happening multiple times per day and makes it impossible to deposit checks remotely.
 
-Our wealth management portal is missing real-time portfolio analytics. Competitors like Charles Schwab have much better visualization tools.
+Had to wait 45 mins at the branch to resolve a card issue. The staff seemed overwhelmed and understaffed during lunch hours.
 
-The new KYC process is taking 2 weeks instead of the promised 3 days. This is causing us to lose potential high-value clients to faster competitors.
+@ChaseSupport been locked out of my account for 2 days! Please help ASAP. I can't access my funds or pay bills.
 
-Love the new biometric login feature! It's so much faster than typing passwords. Can you add this to the desktop version too?
+I received duplicate charges on my credit card statement. One charge for $89.99 appeared twice on the same day.
 
-The API documentation for developers is outdated and missing critical endpoints. This is slowing down our integration timeline significantly.`;
+Is Ally Bank better than Chase for savings rates? Considering switching because Chase savings APY is only 0.01% while Ally offers 4.25%.
+
+The Chase app crashes every time I try to deposit a check over $5,000. Been trying for weeks to resolve this with customer service.
+
+Customer service took 40 minutes to answer my call about a fraudulent charge. By the time they answered, I had already disputed it online.
+
+Love the new Zelle integration! Makes sending money to family so much easier. Can you add transaction limits management in the app?
+
+The mobile app needs better accessibility features. Screen reader support is limited and navigation is difficult for visually impaired users.
+
+Branch security wait times are excessive. Sometimes 15+ minutes just to speak with a teller for simple transactions.`;
 
 export function FeedbackInput({
   feedbackText,
