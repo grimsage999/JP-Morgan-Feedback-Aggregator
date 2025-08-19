@@ -8,6 +8,20 @@ This is a full-stack financial AI feedback analysis application that helps finan
 
 Preferred communication style: Simple, everyday language.
 
+## Target User Personas (Consumer & Community Banking)
+
+### Primary Users at JPMorgan Chase CCB Division:
+- **Product Managers (Digital Products)** - Chase mobile app, online banking portals feedback analysis
+- **Head of Customer Experience** - Cross-touchpoint satisfaction monitoring (branches, ATMs, online)
+- **Compliance Officers** - Regulatory concern monitoring and proactive risk management
+- **Senior Executives (CCB Leadership)** - Strategic insights aligned with Digital Transformation and ROI metrics
+
+### Use Case Alignment:
+- **Chase App Reviews** - Process thousands of app store reviews to identify high-priority bugs and feature requests
+- **Multi-channel Feedback** - Analyze feedback from branches, ATMs, online banking, and support tickets
+- **Regulatory Compliance** - Automatic flagging of fair lending, fee disclosure, and regulatory issues
+- **Strategic Decision Making** - Real-time customer pain point identification with data-driven recommendations
+
 ## System Architecture
 
 ### Frontend Architecture
