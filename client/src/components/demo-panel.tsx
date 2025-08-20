@@ -45,10 +45,7 @@ export function DemoPanel({ onLoadDemo, isLoading }: DemoPanelProps) {
   return (
     <div className="mb-8">
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-lg font-semibold text-navy-deep">🎯 Demo Scenarios</h3>
-          </div>
+        <div className="flex justify-end mb-4">
           <Badge variant="outline" className="bg-blue-100 text-blue-800">
             <Zap className="w-3 h-3 mr-1" />
             Live Demo
