@@ -40,3 +40,6 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_websocket==1.0.0", "javascript_anthropic==1.0.0", "javascript_database==1.0.0"]
+
+[objectStorage]
+defaultBucketID = "replit-objstore-4d46f64f-fe99-417d-9968-14b95951caea"

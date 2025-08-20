@@ -7,9 +7,12 @@ import { ResultsTab } from "@/components/results-tab";
 import { DemoPanel } from "@/components/demo-panel";
 
 import { PresentationSummary } from "@/components/presentation-summary";
+import { IntelligentInsights } from "@/components/intelligent-insights";
+import { CompetitiveIntelligence } from "@/components/competitive-intelligence";
+import { LiveMonitoring } from "@/components/live-monitoring";
 import { useWebSocket, type ProgressData } from "@/lib/websocket";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, Upload, Zap, TrendingUp, Settings } from "lucide-react";
+import { BrainCircuit, Upload, Zap, TrendingUp, Settings, Brain, Target, Activity } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { StrategicInsight } from "@shared/schema";
@@ -38,7 +41,7 @@ interface ProcessingResults {
 }
 
 export default function FeedbackSystem() {
-  const [activeTab, setActiveTab] = useState<'input' | 'processing' | 'results'>('input');
+  const [activeTab, setActiveTab] = useState<'input' | 'processing' | 'results' | 'intelligence' | 'competitive' | 'monitoring'>('input');
   const [selectedRole, setSelectedRole] = useState('product-manager');
   const [feedbackText, setFeedbackText] = useState('');
   const [strategicGoals, setStrategicGoals] = useState<StrategicGoal[]>([]);
@@ -213,7 +216,7 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
     label, 
     isActive 
   }: { 
-    id: 'input' | 'processing' | 'results'; 
+    id: 'input' | 'processing' | 'results' | 'intelligence' | 'competitive' | 'monitoring'; 
     icon: any; 
     label: string; 
     isActive: boolean; 
@@ -305,6 +308,24 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
               label="Strategic Insights" 
               isActive={activeTab === 'results'} 
             />
+            <TabButton 
+              id="intelligence" 
+              icon={Brain} 
+              label="AI Intelligence" 
+              isActive={activeTab === 'intelligence'} 
+            />
+            <TabButton 
+              id="competitive" 
+              icon={Target} 
+              label="Competitive Intel" 
+              isActive={activeTab === 'competitive'} 
+            />
+            <TabButton 
+              id="monitoring" 
+              icon={Activity} 
+              label="Live Monitor" 
+              isActive={activeTab === 'monitoring'} 
+            />
           </div>
         </div>
       </nav>
@@ -348,6 +369,18 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
             onRefresh={handleRefresh}
             isRefreshing={isRefetching}
           />
+        )}
+
+        {activeTab === 'intelligence' && (
+          <IntelligentInsights insights={results?.insights} />
+        )}
+
+        {activeTab === 'competitive' && (
+          <CompetitiveIntelligence />
+        )}
+
+        {activeTab === 'monitoring' && (
+          <LiveMonitoring />
         )}
       </main>
       
