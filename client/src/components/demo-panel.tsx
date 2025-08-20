@@ -95,13 +95,7 @@ export function DemoPanel({ onLoadDemo, isLoading }: DemoPanelProps) {
           ))}
         </div>
         
-        <div className="mt-4 p-3 bg-blue-100 rounded-lg">
-          <p className="text-xs text-blue-800">
-            💡 <strong>Presentation Tip:</strong> Each demo showcases different aspects - mobile app issues (technical), 
-            branch feedback (operational), and compliance concerns (regulatory). Perfect for demonstrating 
-            comprehensive banking feedback analysis capabilities.
-          </p>
-        </div>
+        
       </div>
     </div>
   );
