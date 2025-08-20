@@ -106,7 +106,7 @@ export function RoleAnalytics({ insights, summary }: RoleAnalyticsProps) {
               <CardDescription>Category: {insight.category}</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="mb-3 text-red-800">{insight.roleSpecificInsights.complianceOfficer}</p>
+              <p className="mb-3 text-red-800">{insight.roleSpecificInsights?.complianceOfficer || insight.strategicAlignment}</p>
               {insight.regulatoryTrend && (
                 <p className="text-sm text-amber-700 mb-2">Trend: {insight.regulatoryTrend}</p>
               )}
@@ -223,7 +223,7 @@ export function RoleAnalytics({ insights, summary }: RoleAnalyticsProps) {
               </div>
             </CardHeader>
             <CardContent>
-              <p className="mb-3">{insight.roleSpecificInsights.executive}</p>
+              <p className="mb-3">{insight.roleSpecificInsights?.executive || insight.strategicAlignment}</p>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="font-medium">Client Impact:</span> {insight.clientImpact}
@@ -298,7 +298,7 @@ export function RoleAnalytics({ insights, summary }: RoleAnalyticsProps) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="mb-4">{insight.roleSpecificInsights.productManager}</p>
+                <p className="mb-4">{insight.roleSpecificInsights?.productManager || insight.strategicAlignment}</p>
                 
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div className="space-y-2">
