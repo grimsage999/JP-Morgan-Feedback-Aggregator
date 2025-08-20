@@ -48,7 +48,6 @@ export function DemoPanel({ onLoadDemo, isLoading }: DemoPanelProps) {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-lg font-semibold text-navy-deep">🎯 Demo Scenarios</h3>
-            <p className="text-sm text-gray-600 mt-1">Realistic JPMorgan Chase customer feedback patterns</p>
           </div>
           <Badge variant="outline" className="bg-blue-100 text-blue-800">
             <Zap className="w-3 h-3 mr-1" />
