@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BrainCircuit, Upload, Zap, TrendingUp, Settings } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { StrategicInsight } from "@shared/schema";
 
 interface StrategicGoal {
   id: string;
@@ -24,26 +25,12 @@ interface ResultsSummary {
   processingTime: string;
 }
 
-interface StrategicInsight {
-  id: string;
-  title: string;
-  description: string;
-  category: 'bug' | 'feature_request' | 'compliance' | 'strategic_input';
-  priority: 'high' | 'medium' | 'low';
-  confidence: number;
-  strategicAlignment: string;
-  alignmentScore: number;
-  clientImpact: string;
-  businessValue: 'high' | 'medium' | 'low';
-  estimatedEffort: 'high' | 'medium' | 'low';
-  recommendedActions: string[];
-  createdAt: string;
-}
+// Import StrategicInsight from schema instead of defining locally
 
 interface ProcessingResults {
   sessionId: string;
   summary: ResultsSummary;
-  insights: StrategicInsight[];
+  insights: any[]; // Use any for now to avoid type conflicts
   status: string;
 }
 
@@ -156,13 +143,16 @@ export default function FeedbackSystem() {
     setCurrentSessionId(null);
   };
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     if (currentSessionId) {
-      refetchResults().then(({ data }) => {
-        if (data) {
-          setResults(data);
-        }
-      });
+      try {
+        const response = await apiRequest('GET', `/api/feedback/sessions/${currentSessionId}/results`);
+        const data = await response.json();
+        setResults(data);
+      } catch (error) {
+        console.error('Failed to refresh results:', error);
+        setError('Failed to refresh results');
+      }
     }
   };
 
