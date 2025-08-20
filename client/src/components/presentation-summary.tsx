@@ -66,15 +66,9 @@ export function PresentationSummary() {
       {/* Executive Summary */}
       <Card className="border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-xl text-navy-deep">
-              🏦 Financial AI Feedback Intelligence Platform
-            </CardTitle>
-            <Badge variant="default" className="bg-green-600">
-              <CheckCircle className="w-3 h-3 mr-1" />
-              Demo Ready
-            </Badge>
-          </div>
+          <CardTitle className="text-xl text-navy-deep">
+            🏦 Financial AI Feedback Intelligence Platform
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-gray-700 mb-4">
