@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BrainCircuit, Upload, Zap, TrendingUp, Settings, Brain, Target, Activity, Sparkles } from "lucide-react";
 import { CustomLogo } from "@/components/custom-logo";
 import { PremiumCard, MetricDisplay, StatusIndicator } from "@/components/enhanced-cards";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { StrategicInsight } from "@shared/schema";
@@ -263,6 +264,9 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
             
             {/* Controls */}
             <div className="flex items-center space-x-4">
+              {/* Theme Toggle */}
+              <ThemeToggle />
+              
               {/* Settings Button */}
               <Button 
                 variant="ghost" 
