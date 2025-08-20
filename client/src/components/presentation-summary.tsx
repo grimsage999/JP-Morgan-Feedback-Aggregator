@@ -113,46 +113,7 @@ export function PresentationSummary() {
         </CardContent>
       </Card>
 
-      {/* Presentation Flow Guide */}
-      <Card className="border-amber-200 bg-amber-50">
-        <CardHeader>
-          <CardTitle className="text-amber-800">🎯 Presentation Flow Guide</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">1</div>
-              <div>
-                <strong>Demo Scenarios:</strong> Start with "Chase Mobile App Reviews" to show technical issue detection
-              </div>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">2</div>
-              <div>
-                <strong>Real-time Processing:</strong> Show WebSocket updates and live progress during AI analysis
-              </div>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">3</div>
-              <div>
-                <strong>Role-Based Analytics:</strong> Switch between Executive, Product Manager, and Compliance views
-              </div>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">4</div>
-              <div>
-                <strong>Regulatory Compliance:</strong> Highlight CFPB compliance flags and regulatory insights
-              </div>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">5</div>
-              <div>
-                <strong>Export Capabilities:</strong> Show CSV/JSON export for business intelligence integration
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      
     </div>
   );
 }
