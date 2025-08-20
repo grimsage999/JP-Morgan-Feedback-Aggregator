@@ -16,6 +16,7 @@ import { BrainCircuit, Upload, Zap, TrendingUp, Settings, Brain, Target, Activit
 import { CustomLogo } from "@/components/custom-logo";
 import { PremiumCard, MetricDisplay, StatusIndicator } from "@/components/enhanced-cards";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SettingsButton } from "@/components/settings-panel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { StrategicInsight } from "@shared/schema";
@@ -268,13 +269,7 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
               <ThemeToggle />
               
               {/* Settings Button */}
-              <Button 
-                variant="ghost" 
-                size="sm"
-                className="p-2 text-gray-warm hover:text-blue-accent"
-              >
-                <Settings className="w-5 h-5" />
-              </Button>
+              <SettingsButton />
               
               {/* Role Selector */}
               <Select value={selectedRole} onValueChange={setSelectedRole}>
