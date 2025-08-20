@@ -6,6 +6,7 @@ import {
   FileText, AlertTriangle, TrendingUp, Clock, 
   AlertCircle, CheckCircle, Shield, Filter, RefreshCw 
 } from "lucide-react";
+import { RoleAnalytics } from "./role-analytics";
 
 interface ResultsSummary {
   totalFeedback: number;
@@ -18,8 +19,16 @@ interface StrategicInsight {
   id: string;
   title: string;
   description: string;
-  category: 'bug' | 'feature_request' | 'compliance' | 'strategic_input';
+  category: 'Product Issues' | 'Service Quality' | 'Feature Request' | 'Unclear Fee Disclosure' | 'Privacy Concern' | 'Regulatory Compliance' | 'Strategic Input';
   priority: 'high' | 'medium' | 'low';
+  priorityScore: number;
+  priorityBreakdown: {
+    clientImpact: number;
+    strategicAlignment: number;
+    marketOpportunity: number;
+    competitiveUrgency: number;
+    regulatoryBoost: number;
+  };
   confidence: number;
   strategicAlignment: string;
   alignmentScore: number;
@@ -27,6 +36,17 @@ interface StrategicInsight {
   businessValue: 'high' | 'medium' | 'low';
   estimatedEffort: 'high' | 'medium' | 'low';
   recommendedActions: string[];
+  complianceFlag: boolean;
+  regulatoryTrend?: string;
+  roleSpecificInsights: {
+    complianceOfficer: string;
+    executive: string;
+    productManager: string;
+    businessAnalyst: string;
+  };
+  topicModeling: string[];
+  intent: 'Bug Report' | 'Feature Request' | 'Strategic Input' | 'Compliance Issue';
+  sentiment: 'positive' | 'negative' | 'neutral';
   createdAt: string;
 }
 
@@ -369,6 +389,12 @@ export function ResultsTab({
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Role-Based Analytics Dashboard */}
+      <div className="mt-8">
+        <h2 className="text-2xl font-bold mb-6 text-navy-deep font-serif">Role-Based Analytics Dashboard</h2>
+        <RoleAnalytics insights={insights} summary={summary} />
       </div>
     </div>
   );

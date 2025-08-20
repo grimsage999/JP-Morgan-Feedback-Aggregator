@@ -19,8 +19,16 @@ const anthropic = new Anthropic({
 export interface FeedbackAnalysis {
   sentiment: 'positive' | 'negative' | 'neutral';
   confidence: number;
-  category: 'bug' | 'feature_request' | 'compliance' | 'strategic_input';
+  category: 'Product Issues' | 'Service Quality' | 'Feature Request' | 'Unclear Fee Disclosure' | 'Privacy Concern' | 'Regulatory Compliance' | 'Strategic Input';
   priority: 'high' | 'medium' | 'low';
+  priorityScore: number; // 0-100 scale
+  priorityBreakdown: {
+    clientImpact: number; // 0-40 points
+    strategicAlignment: number; // 0-30 points
+    marketOpportunity: number; // 0-20 points
+    competitiveUrgency: number; // 0-10 points
+    regulatoryBoost: number; // +25 points if applicable
+  };
   businessValue: 'high' | 'medium' | 'low';
   strategicAlignment: string;
   alignmentScore: number;
@@ -29,6 +37,21 @@ export interface FeedbackAnalysis {
   clientImpact: string;
   estimatedEffort: 'high' | 'medium' | 'low';
   recommendedActions: string[];
+  complianceFlag: boolean;
+  regulatoryTrend?: string;
+  auditLog: {
+    accessedBy: string;
+    timestamp: string;
+    redactions: string[];
+  };
+  roleSpecificInsights: {
+    complianceOfficer: string;
+    executive: string;
+    productManager: string;
+    businessAnalyst: string;
+  };
+  topicModeling: string[];
+  intent: 'Bug Report' | 'Feature Request' | 'Strategic Input' | 'Compliance Issue';
 }
 
 export interface StrategicGoal {
@@ -80,20 +103,43 @@ Return a comprehensive JSON response with all required fields including regulato
           role: 'user', 
           content: `Analyze this financial services customer feedback: "${text}"
 
-Please provide analysis in this JSON format:
+Provide comprehensive analysis in this JSON format:
 {
   "sentiment": "positive|negative|neutral",
   "confidence": 0.85,
-  "category": "bug|feature_request|compliance|strategic_input",
+  "category": "Product Issues|Service Quality|Feature Request|Unclear Fee Disclosure|Privacy Concern|Regulatory Compliance|Strategic Input",
   "priority": "high|medium|low",
+  "priorityScore": 85,
+  "priorityBreakdown": {
+    "clientImpact": 35,
+    "strategicAlignment": 25,
+    "marketOpportunity": 15,
+    "competitiveUrgency": 5,
+    "regulatoryBoost": 25
+  },
   "businessValue": "high|medium|low",
   "strategicAlignment": "most relevant strategic goal name",
   "alignmentScore": 0.9,
   "title": "Brief descriptive title",
   "description": "Detailed analysis of the feedback and its implications",
-  "clientImpact": "Assessment of impact on client experience",
+  "clientImpact": "Assessment of impact on client experience with revenue implications",
   "estimatedEffort": "high|medium|low",
-  "recommendedActions": ["action1", "action2", "action3"]
+  "recommendedActions": ["Create Epic: specific action", "Schedule technical review", "Update compliance procedures"],
+  "complianceFlag": true,
+  "regulatoryTrend": "Trend analysis if compliance-related",
+  "auditLog": {
+    "accessedBy": "system_analysis",
+    "timestamp": "${new Date().toISOString()}",
+    "redactions": ["[Customer Name]", "[Account Number]"]
+  },
+  "roleSpecificInsights": {
+    "complianceOfficer": "Regulatory risk assessment and required actions",
+    "executive": "Strategic implications, ROI impact, and competitive positioning",
+    "productManager": "Feature prioritization with development recommendations",
+    "businessAnalyst": "Data patterns, trends, and quantitative insights"
+  },
+  "topicModeling": ["primary topic", "secondary topic"],
+  "intent": "Bug Report|Feature Request|Strategic Input|Compliance Issue"
 }`
         }
       ],
@@ -121,8 +167,16 @@ Please provide analysis in this JSON format:
     return {
       sentiment: analysis.sentiment || 'neutral',
       confidence: Math.max(0, Math.min(1, analysis.confidence || 0.5)),
-      category: analysis.category || 'strategic_input',
+      category: analysis.category || 'Strategic Input',
       priority: analysis.priority || 'medium',
+      priorityScore: Math.max(0, Math.min(100, analysis.priorityScore || 50)),
+      priorityBreakdown: analysis.priorityBreakdown || {
+        clientImpact: 20,
+        strategicAlignment: 15,
+        marketOpportunity: 10,
+        competitiveUrgency: 5,
+        regulatoryBoost: 0
+      },
       businessValue: analysis.businessValue || 'medium',
       strategicAlignment: analysis.strategicAlignment || activeGoals[0]?.name || 'General',
       alignmentScore: Math.max(0, Math.min(1, analysis.alignmentScore || 0.5)),
@@ -132,7 +186,22 @@ Please provide analysis in this JSON format:
       estimatedEffort: analysis.estimatedEffort || 'medium',
       recommendedActions: Array.isArray(analysis.recommendedActions) 
         ? analysis.recommendedActions 
-        : ['Review feedback', 'Assess priority', 'Plan implementation']
+        : ['Review feedback', 'Assess priority', 'Plan implementation'],
+      complianceFlag: analysis.complianceFlag || false,
+      regulatoryTrend: analysis.regulatoryTrend,
+      auditLog: analysis.auditLog || {
+        accessedBy: 'system_analysis',
+        timestamp: new Date().toISOString(),
+        redactions: []
+      },
+      roleSpecificInsights: analysis.roleSpecificInsights || {
+        complianceOfficer: 'Standard compliance review required',
+        executive: 'Low strategic impact - routine feedback',
+        productManager: 'Standard feedback - assess for roadmap inclusion',
+        businessAnalyst: 'Data point for trend analysis'
+      },
+      topicModeling: Array.isArray(analysis.topicModeling) ? analysis.topicModeling : ['general feedback'],
+      intent: analysis.intent || 'Strategic Input'
     };
   } catch (error) {
     console.error('Error analyzing feedback:', error);

@@ -1,0 +1,111 @@
+Here’s a structured example dataset (with JSON-style rows you can easily adapt into PostgreSQL, MySQL, or your app) that demonstrates how your system transforms raw feedback → AI insights → role-specific outputs.
+🛡 Compliance Officer Data (Regulatory Risk Focus)
+[
+  {
+    "feedback_id": 101,
+    "raw_text": "The agent didn’t explain the overdraft fee before charging me.",
+    "sentiment": "Negative",
+    "category": "Unclear Fee Disclosure",
+    "priority_score": 95,
+    "regulatory_boost": 25,
+    "compliance_flag": true,
+    "audit_log": {
+      "accessed_by": "compliance_user_01",
+      "timestamp": "2025-08-18T10:42:00Z",
+      "redactions": ["[Customer Name]", "[Account Number]"]
+    },
+    "regulatory_trend": "10% increase in 'unclear disclosure' complaints this quarter"
+  },
+  {
+    "feedback_id": 102,
+    "raw_text": "My account number was sent in plain text over email.",
+    "sentiment": "Negative",
+    "category": "Privacy Concern",
+    "priority_score": 90,
+    "regulatory_boost": 25,
+    "compliance_flag": true,
+    "audit_log": {
+      "accessed_by": "compliance_audit_team",
+      "timestamp": "2025-08-18T11:15:00Z",
+      "redactions": ["[Account Number]"]
+    },
+    "regulatory_trend": "Growing privacy-related incidents flagged (+7% this quarter)"
+  }
+]
+📈 Executive Data (Strategic Insights & ROI)
+[
+  {
+    "kpi": "Digital Transformation",
+    "insight": "Customer sentiment improved +15% in Q2 after mobile app upgrade.",
+    "strategic_alignment": {"Digital Transformation": 0.8, "Customer Experience": 0.7},
+    "roi": "$3.2M annual savings from automated prioritization",
+    "competitive_threat": "ESG scoring tools flagged with high urgency (8/10)",
+    "client_risk": "15% higher churn among corporate clients with unresolved feedback",
+    "market_opportunity": "20% of high-value client feedback requests AI-driven analytics → estimated $200M TAM"
+  }
+]
+🛠 Product Manager Data (Feature & Roadmap Prioritization)
+[
+  {
+    "feedback_id": 201,
+    "raw_text": "The mobile app crashes whenever I try to deposit a check.",
+    "sentiment": "Negative",
+    "category": "Product Issues",
+    "priority_score_breakdown": {
+      "client_impact": 35,
+      "strategic_alignment": 20,
+      "market_opportunity": 10,
+      "competitive_urgency": 5,
+      "regulatory_boost": 0
+    },
+    "total_priority_score": 70,
+    "affected_customers": "23% of high-value business clients ($12M ARR)",
+    "recommendation": "Create Epic: Fix mobile check deposit crash"
+  },
+  {
+    "feedback_id": 202,
+    "raw_text": "We need better ESG performance dashboards in the investment portal.",
+    "sentiment": "Neutral",
+    "category": "Feature Request",
+    "priority_score_breakdown": {
+      "client_impact": 25,
+      "strategic_alignment": 20,
+      "market_opportunity": 15,
+      "competitive_urgency": 10,
+      "regulatory_boost": 0
+    },
+    "total_priority_score": 70,
+    "affected_customers": "12 enterprise clients ($50M portfolio impact)",
+    "recommendation": "Update ESG analytics features to close competitive gap"
+  }
+]
+🔍 Business Analyst Data (Deep Analysis & Patterns)
+[
+  {
+    "feedback_id": 301,
+    "priority_score": 85,
+    "business_category": "Operational Efficiency",
+    "sentiment": "Negative",
+    "intent": "Bug Report",
+    "topic_modeling": ["transaction delays", "holiday peak volume"],
+    "strategic_alignment": {"Operational Efficiency": 0.75, "Risk Management": 0.6},
+    "trend_analysis": "25% seasonal spike in 'transaction processing speed' complaints during holiday season",
+    "export_options": ["CSV", "Excel", "PDF"]
+  },
+  {
+    "feedback_id": 302,
+    "priority_score": 60,
+    "business_category": "Customer Experience",
+    "sentiment": "Neutral",
+    "intent": "Feature Request",
+    "topic_modeling": ["API documentation", "developer onboarding"],
+    "strategic_alignment": {"Digital Transformation": 0.7, "Customer Experience": 0.65},
+    "trend_analysis": "Emerging pattern of API complaints from fintech developer clients",
+    "export_options": ["CSV", "Excel", "PDF"]
+  }
+]
+✅ This dataset shows how the same raw feedback can be transformed into tailored outputs for different roles:
+Compliance Officer → Regulatory risk + audit trail
+Executive → KPIs, ROI, market threats/opportunities
+Product Manager → Roadmap priorities with scoring breakdown
+Business Analyst → Trends, topic modeling, export-ready data
