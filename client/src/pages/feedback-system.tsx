@@ -5,7 +5,7 @@ import { FeedbackInput } from "@/components/feedback-input";
 import { ProcessingTab } from "@/components/processing-tab";
 import { ResultsTab } from "@/components/results-tab";
 import { DemoPanel } from "@/components/demo-panel";
-import { PresentationMetrics } from "@/components/presentation-metrics";
+
 import { PresentationSummary } from "@/components/presentation-summary";
 import { useWebSocket, type ProgressData } from "@/lib/websocket";
 import { useToast } from "@/hooks/use-toast";
@@ -351,13 +351,7 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
         )}
       </main>
       
-      {/* Presentation Metrics Panel */}
-      <PresentationMetrics 
-        totalSessions={156}
-        processingTime="4.2s avg"
-        complianceScore={98.5}
-        costAnalysis={0.12}
-      />
+      
     </div>
   );
 }
