@@ -12,6 +12,8 @@ import {
   Eye,
   BarChart3
 } from "lucide-react";
+import { PremiumCard } from "@/components/enhanced-cards";
+import { AIProcessingIcon, TrendAnalysisIcon, SecurityShieldIcon } from "@/components/animated-icons";
 
 interface IntelligentInsightsProps {
   insights?: any[];
@@ -74,33 +76,31 @@ export function IntelligentInsights({ insights = [] }: IntelligentInsightsProps)
   return (
     <div className="space-y-6">
       {/* Predictive Intelligence Panel */}
-      <Card className="border-2 border-purple-200 bg-gradient-to-r from-purple-50 to-blue-50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-purple-800">
-            <Brain className="w-5 h-5" />
-            Predictive Intelligence Engine
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {trendAnalysis.predictiveAlerts.map((alert, idx) => (
-              <div key={idx} className="bg-white p-4 rounded-lg border-l-4 border-purple-500">
-                <div className="flex items-start justify-between mb-2">
-                  {getAlertIcon(alert.type)}
-                  <Badge variant="outline" className="text-xs">
-                    {alert.confidence}% confident
-                  </Badge>
-                </div>
-                <h4 className="font-medium text-sm mb-1">{alert.message}</h4>
-                <div className="text-xs text-gray-600 space-y-1">
-                  <div>Impact: <span className="font-medium text-red-600">{alert.impact}</span></div>
-                  <div>Timeframe: {alert.timeframe}</div>
-                </div>
+      <PremiumCard 
+        title="Predictive Intelligence Engine"
+        subtitle="AI-powered forecasting and risk detection"
+        icon={<AIProcessingIcon className="w-6 h-6" color="#7c3aed" />}
+        variant="premium"
+        badge={{ text: "Live AI", variant: "default" }}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {trendAnalysis.predictiveAlerts.map((alert, idx) => (
+            <div key={idx} className="bg-white p-4 rounded-lg border-l-4 border-purple-500 interactive-card">
+              <div className="flex items-start justify-between mb-2">
+                {getAlertIcon(alert.type)}
+                <Badge variant="outline" className="text-xs">
+                  {alert.confidence}% confident
+                </Badge>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              <h4 className="font-medium text-sm mb-1">{alert.message}</h4>
+              <div className="text-xs text-gray-600 space-y-1">
+                <div>Impact: <span className="font-medium text-red-600">{alert.impact}</span></div>
+                <div>Timeframe: {alert.timeframe}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </PremiumCard>
 
       {/* Emerging Trends Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

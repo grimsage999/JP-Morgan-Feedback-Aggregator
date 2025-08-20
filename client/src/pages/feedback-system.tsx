@@ -12,7 +12,9 @@ import { CompetitiveIntelligence } from "@/components/competitive-intelligence";
 import { LiveMonitoring } from "@/components/live-monitoring";
 import { useWebSocket, type ProgressData } from "@/lib/websocket";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, Upload, Zap, TrendingUp, Settings, Brain, Target, Activity } from "lucide-react";
+import { BrainCircuit, Upload, Zap, TrendingUp, Settings, Brain, Target, Activity, Sparkles } from "lucide-react";
+import { CustomLogo } from "@/components/custom-logo";
+import { PremiumCard, MetricDisplay, StatusIndicator } from "@/components/enhanced-cards";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { StrategicInsight } from "@shared/schema";
@@ -223,10 +225,10 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
   }) => (
     <button
       onClick={() => setActiveTab(id)}
-      className={`px-6 py-4 text-sm font-semibold rounded-t-lg transition-all duration-200 ${
+      className={`px-6 py-4 text-sm font-semibold rounded-t-lg transition-all duration-300 transform ${
         isActive 
-          ? 'tab-active' 
-          : 'text-slate-text hover:text-blue-accent'
+          ? 'tab-active scale-105' 
+          : 'text-slate-text hover:text-blue-accent hover:bg-blue-50 interactive-card'
       }`}
     >
       <div className="flex items-center space-x-2">
@@ -237,24 +239,25 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <div className="min-h-screen content-section">
       {/* Header Section */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="banking-header shadow-premium">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
-            {/* Main Title with Enhanced Design */}
+            {/* Enhanced Logo and Title */}
             <div className="flex items-center space-x-5">
-              <div className="p-4 bg-gradient-to-br from-blue-accent to-blue-light rounded-2xl shadow-lg">
-                <BrainCircuit className="w-9 h-9 text-white" />
-              </div>
-              <div>
+              <CustomLogo className="w-auto h-12" />
+              <div className="border-l border-gray-300 pl-5">
                 <h1 className="text-title text-navy-deep font-serif font-bold letter-spacing-wide text-shadow">
-                  <span className="gradient-text">Financial AI</span>{" "}
-                  <span className="text-charcoal">Feedback Intelligence</span>
+                  <span className="gradient-text">JPMorgan Chase</span>{" "}
+                  <span className="text-charcoal">Consumer Banking</span>
                 </h1>
-                <p className="text-gray-warm font-medium mt-2 tracking-wide text-body">
-                  Transform customer insights into strategic business advantage
-                </p>
+                <div className="flex items-center mt-2">
+                  <Sparkles className="w-4 h-4 text-blue-accent mr-2" />
+                  <p className="text-gray-warm font-medium tracking-wide text-body">
+                    AI-Powered Customer Intelligence Platform
+                  </p>
+                </div>
               </div>
             </div>
             
@@ -286,10 +289,10 @@ DORA Compliance: "Online banking outage lasted 6 hours with no backup systems, p
         </div>
       </header>
 
-      {/* Tab Navigation */}
-      <nav className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      {/* Enhanced Tab Navigation */}
+      <nav className="bg-white border-b-2 border-gray-200 sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex space-x-8">
+          <div className="flex space-x-2 overflow-x-auto">
             <TabButton 
               id="input" 
               icon={Upload} 
